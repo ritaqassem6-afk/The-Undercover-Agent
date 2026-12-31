@@ -141,8 +141,7 @@ def main(page: ft.Page):
             bgcolor=PANEL,
             border_radius=20,
             padding=padding,
-            border=ft.border.all(1, "#263451"),
-        )
+                        border=ft.Border.all(1, "#263451"),
 
     def heading(title, subtitle=None):
         items = [txt(title, 27, TEXT, ft.FontWeight.BOLD)]
