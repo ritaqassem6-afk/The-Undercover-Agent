@@ -1,0 +1,36 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Flet
+        run: pip install "flet==1.1.2" "flet-cli==1.1.2"
+
+      - name: Accept Android licenses
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          yes | "$SDKM" --install "platform-tools" > /dev/null || true
+          test -s "$ANDROID_HOME/licenses/android-sdk-license"
+
+      - name: Build APK
+        run: flet build apk --yes --verbose --python-version 3.12 --build-number ${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: undercover-agent-apk
+          path: build/apk/*.apk
+          if-no-files-found: error
