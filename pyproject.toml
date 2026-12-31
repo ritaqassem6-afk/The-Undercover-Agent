@@ -1,0 +1,16 @@
+[project]
+name = "undercover-agent"
+version = "1.0.0"
+description = "Offline party game"
+requires-python = ">=3.12"
+dependencies = ["flet==1.1.2"]
+
+[tool.flet]
+org = "com.ritaqassem6"
+product = "Undercover Agent"
+bundle_id = "com.ritaqassem6.undercoverparty"
+company = "Rita Qassem"
+
+[tool.flet.app]
+path = "."
+module = "main"
