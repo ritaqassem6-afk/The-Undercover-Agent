@@ -141,7 +141,8 @@ def main(page: ft.Page):
             bgcolor=PANEL,
             border_radius=20,
             padding=padding,
-                        border=ft.Border.all(1, "#263451"),
+            border=ft.Border.all(1, "#263451"),
+        )
 
     def heading(title, subtitle=None):
         items = [txt(title, 27, TEXT, ft.FontWeight.BOLD)]
@@ -506,89 +507,4 @@ def main(page: ft.Page):
         pause_button = ft.ElevatedButton(
             "Pause" if not state["paused"] else "Resume",
             on_click=toggle_quick_pause,
-            bgcolor=PANEL_2,
-            color=TEXT,
-            height=48,
-            expand=True,
-        )
-        page.add(
-            heading("Your Turn to Guess", "Listen to the clues and beat the clock."),
-            panel(ft.Column([
-                txt("TIME LEFT", 12, MUTED, ft.FontWeight.BOLD),
-                timer_text,
-                pause_button,
-                quick_guess_field,
-            ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=12)),
-            button("SUBMIT GUESS", quick_submit, CYAN),
-            button("BACK TO HOME", home, PANEL_2),
-        )
-        start_quick_timer()
-
-    async def quick_countdown():
-        while state["screen"] == "quick_guess" and state["seconds"] > 0:
-            await asyncio.sleep(1)
-            if state["screen"] != "quick_guess":
-                return
-            if not state["paused"]:
-                state["seconds"] -= 1
-                timer_text.value = format_time(state["seconds"])
-                timer_text.color = DANGER if state["seconds"] <= 10 else CYAN
-                page.update()
-        if state["screen"] == "quick_guess" and state["seconds"] <= 0:
-            state["winner"] = "clue_giver"
-            set_screen("quick_result")
-
-    def start_quick_timer():
-        if state.get("quick_timer_task") is None or state["quick_timer_task"].done():
-            state["quick_timer_task"] = page.run_task(quick_countdown)
-
-    def toggle_quick_pause(e=None):
-        state["paused"] = not state["paused"]
-        pause_button.text = "Resume" if state["paused"] else "Pause"
-        page.update()
-
-    def render_quick_result():
-        clue_won = state["winner"] == "clue_giver"
-        page.add(
-            heading("Challenge Complete", "The quick guessing round has ended."),
-            panel(ft.Column([
-                ft.Icon(ft.Icons.EMOJI_EVENTS, size=58, color=SUCCESS),
-                txt("CLUE GIVER WINS!" if clue_won else "GUESSER WINS!", 26, SUCCESS if clue_won else CYAN, ft.FontWeight.BOLD, ft.TextAlign.CENTER),
-                txt(f"The secret word was: {state['secret']}", 18, TEXT, ft.FontWeight.BOLD, ft.TextAlign.CENTER),
-            ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=15)),
-            button("NEW ROUND", new_round, CYAN, icon=ft.Icons.REFRESH),
-            button("HOME / CHANGE SETTINGS", home, PANEL_2),
-        )
-
-    def render():
-        page.clean()
-        page.bgcolor = BG
-        page.padding = 18
-        screen = state["screen"]
-        if screen == "home":
-            render_home()
-        elif screen == "pass":
-            render_pass()
-        elif screen == "round":
-            render_round()
-        elif screen == "vote":
-            render_vote()
-        elif screen == "last_chance":
-            render_last_chance()
-        elif screen == "result":
-            render_result()
-        elif screen == "quick_reveal":
-            render_quick_reveal()
-        elif screen == "quick_guess":
-            render_quick_guess()
-        elif screen == "quick_result":
-            render_quick_result()
-        page.update()
-
-    # References assigned by screen renderers.
-    player_count.on_change = lambda e: (update_imposter_options(), render())
-    render()
-
-
-if __name__ == "__main__":
-    ft.run(main)
+    
